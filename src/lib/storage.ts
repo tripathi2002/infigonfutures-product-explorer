@@ -2,7 +2,15 @@ const FAVORITES_KEY = "favorites";
 
 export function getFavorites(): number[] {
   if (typeof window === "undefined") return [];
-  return JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((id): id is number => typeof id === "number");
+  } catch {
+    // Stored value is not valid JSON; start over with an empty list.
+    return [];
+  }
 }
 
 export function toggleFavorite(id: number) {
