@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Product } from "@/types/product";
+import { getFavorites } from "@/lib/storage";
 import ProductCard from "./ProductCard";
 import SearchBar from "./SearchBar";
 import CategoryFilter from "./CategoryFilter";
@@ -19,14 +20,9 @@ export default function ProductGrid({ products }: Props) {
   const [sort, setSort] = useState("none");
 
   // Load favorites from localStorage
-useEffect(() => {
-  try {
-    const stored = localStorage.getItem("favorites");
-    setFavorites(stored ? JSON.parse(stored) : []);
-  } catch {
-    setFavorites([]);
-  }
-}, []);
+  useEffect(() => {
+    setFavorites(getFavorites());
+  }, []);
 
   const categories = useMemo(() => {
     return ["all", ...new Set(products.map((p) => p.category))];
@@ -63,10 +59,6 @@ useEffect(() => {
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         <SearchBar value={search} onChange={setSearch} />
         <SortSelect value={sort} onChange={setSort} />
-<div className="p-4 bg-gray-200 dark:bg-red-500">
-  Dark mode test
-</div>
-
 
         <CategoryFilter
           categories={categories}
